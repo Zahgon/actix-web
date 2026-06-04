@@ -1,30 +1,21 @@
 use std::{
-    borrow::Cow,
-    cell::RefCell,
-    ffi::{OsStr, OsString},
-    fmt, io,
-    path::{Path, PathBuf},
+    borrow::Cow, cell::RefCell, ffi::{OsStr, OsString},
+    fmt, io, path::{Path, PathBuf},
     rc::Rc,
 };
-
 use actix_service::{boxed, IntoServiceFactory, ServiceFactory, ServiceFactoryExt};
 use actix_web::{
     dev::{
-        AppService, HttpServiceFactory, RequestHead, ResourceDef, ServiceRequest, ServiceResponse,
+        AppService, HttpServiceFactory, RequestHead, ResourceDef, ServiceRequest,
+        ServiceResponse,
     },
-    error::Error,
-    guard::Guard,
-    http::header::DispositionType,
-    HttpRequest,
+    error::Error, guard::Guard, http::header::DispositionType, HttpRequest,
 };
 use futures_core::future::LocalBoxFuture;
-
 use crate::{
-    directory_listing, named,
-    service::{FilesService, FilesServiceInner},
+    directory_listing, named, service::{FilesService, FilesServiceInner},
     Directory, DirectoryRenderer, HttpNewService, MimeOverride, PathFilter,
 };
-
 /// Static files handling service.
 ///
 /// `Files` service must be registered with `App::service()` method.
@@ -55,161 +46,114 @@ pub struct Files {
     try_compressed: bool,
     read_mode_threshold: u64,
 }
-
 impl fmt::Debug for Files {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Files")
+        panic!("STUB: not implemented");
     }
 }
-
 impl Clone for Files {
     fn clone(&self) -> Self {
-        Self {
-            directories: self.directories.clone(),
-            index: self.index.clone(),
-            show_index: self.show_index,
-            redirect_to_slash: self.redirect_to_slash,
-            with_permanent_redirect: self.with_permanent_redirect,
-            default: self.default.clone(),
-            renderer: self.renderer.clone(),
-            file_flags: self.file_flags,
-            mount_path: self.mount_path.clone(),
-            mime_override: self.mime_override.clone(),
-            path_filter: self.path_filter.clone(),
-            use_guards: self.use_guards.clone(),
-            guards: self.guards.clone(),
-            hidden_files: self.hidden_files,
-            try_compressed: self.try_compressed,
-            read_mode_threshold: self.read_mode_threshold,
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 /// File serving root directories for [`Files`].
 ///
 /// This type is used by [`Files::new`] to accept either one root directory or an ordered
 /// collection of root directories.
 #[derive(Debug)]
 pub struct FilesDirs(Vec<PathBuf>);
-
 impl FilesDirs {
     fn canonicalize(self) -> Vec<PathBuf> {
-        self.0
-            .into_iter()
-            .map(|orig_dir| match orig_dir.canonicalize() {
-                Ok(canon_dir) => canon_dir,
-                Err(_) => {
-                    log::error!("Specified path is not a directory: {:?}", orig_dir);
-                    // Preserve original path so requests don't fall back to CWD.
-                    orig_dir
-                }
-            })
-            .collect()
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<&Path> for FilesDirs {
     fn from(dir: &Path) -> Self {
-        Self(vec![dir.into()])
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<&PathBuf> for FilesDirs {
     fn from(dir: &PathBuf) -> Self {
-        Self(vec![dir.into()])
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<PathBuf> for FilesDirs {
     fn from(dir: PathBuf) -> Self {
-        Self(vec![dir])
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<&str> for FilesDirs {
     fn from(dir: &str) -> Self {
-        Self(vec![dir.into()])
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<&String> for FilesDirs {
     fn from(dir: &String) -> Self {
-        Self(vec![dir.into()])
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<String> for FilesDirs {
     fn from(dir: String) -> Self {
-        Self(vec![dir.into()])
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<&OsStr> for FilesDirs {
     fn from(dir: &OsStr) -> Self {
-        Self(vec![dir.into()])
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<OsString> for FilesDirs {
     fn from(dir: OsString) -> Self {
-        Self(vec![dir.into()])
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<&OsString> for FilesDirs {
     fn from(dir: &OsString) -> Self {
-        Self(vec![dir.into()])
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<Box<Path>> for FilesDirs {
     fn from(dir: Box<Path>) -> Self {
-        Self(vec![dir.into()])
+        panic!("STUB: not implemented");
     }
 }
-
 impl From<Cow<'_, Path>> for FilesDirs {
     fn from(dir: Cow<'_, Path>) -> Self {
-        Self(vec![dir.into()])
+        panic!("STUB: not implemented");
     }
 }
-
 impl<P, const N: usize> From<[P; N]> for FilesDirs
 where
     P: Into<PathBuf>,
 {
     fn from(dirs: [P; N]) -> Self {
-        Self(dirs.into_iter().map(Into::into).collect())
+        panic!("STUB: not implemented");
     }
 }
-
 impl<P, const N: usize> From<&[P; N]> for FilesDirs
 where
     P: Clone + Into<PathBuf>,
 {
     fn from(dirs: &[P; N]) -> Self {
-        Self(dirs.iter().cloned().map(Into::into).collect())
+        panic!("STUB: not implemented");
     }
 }
-
 impl<P> From<&[P]> for FilesDirs
 where
     P: Clone + Into<PathBuf>,
 {
     fn from(dirs: &[P]) -> Self {
-        Self(dirs.iter().cloned().map(Into::into).collect())
+        panic!("STUB: not implemented");
     }
 }
-
 impl<P> From<Vec<P>> for FilesDirs
 where
     P: Into<PathBuf>,
 {
     fn from(dirs: Vec<P>) -> Self {
-        Self(dirs.into_iter().map(Into::into).collect())
+        panic!("STUB: not implemented");
     }
 }
-
 impl Files {
     /// Create new `Files` instance for a specified base directory.
     ///
@@ -242,26 +186,8 @@ impl Files {
     /// The number of running threads is adjusted over time as needed, up to a maximum of 512 times
     /// the number of server [workers](actix_web::HttpServer::workers), by default.
     pub fn new<T: Into<FilesDirs>>(mount_path: &str, serve_from: T) -> Files {
-        Files {
-            mount_path: mount_path.trim_end_matches('/').to_owned(),
-            directories: serve_from.into().canonicalize(),
-            index: None,
-            show_index: false,
-            redirect_to_slash: false,
-            with_permanent_redirect: false,
-            default: Rc::new(RefCell::new(None)),
-            renderer: Rc::new(directory_listing),
-            mime_override: None,
-            path_filter: None,
-            file_flags: named::Flags::default(),
-            use_guards: None,
-            guards: Vec::new(),
-            hidden_files: false,
-            try_compressed: false,
-            read_mode_threshold: 0,
-        }
+        panic!("STUB: not implemented");
     }
-
     /// Show files listing for directories.
     ///
     /// By default show files listing is disabled.
@@ -269,10 +195,8 @@ impl Files {
     /// When used with [`Files::index_file()`], files listing is shown as a fallback
     /// when the index file is not found.
     pub fn show_files_listing(mut self) -> Self {
-        self.show_index = true;
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Redirects to a slash-ended path when browsing a directory.
     ///
     /// By default never redirect.
@@ -280,37 +204,31 @@ impl Files {
     /// When multiple root directories are configured, a matching directory in an earlier root can
     /// trigger a redirect before later roots are checked for a file at the same path.
     pub fn redirect_to_slash_directory(mut self) -> Self {
-        self.redirect_to_slash = true;
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Redirect with permanent redirect status code (308).
     ///
     /// By default redirect with temporary redirect status code (307).
     pub fn with_permanent_redirect(mut self) -> Self {
-        self.with_permanent_redirect = true;
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Set custom directory renderer.
     pub fn files_listing_renderer<F>(mut self, f: F) -> Self
     where
-        for<'r, 's> F:
-            Fn(&'r Directory, &'s HttpRequest) -> Result<ServiceResponse, io::Error> + 'static,
+        for<'r, 's> F: Fn(
+                &'r Directory,
+                &'s HttpRequest,
+            ) -> Result<ServiceResponse, io::Error> + 'static,
     {
-        self.renderer = Rc::new(f);
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Specifies MIME override callback.
     pub fn mime_override<F>(mut self, f: F) -> Self
     where
         F: Fn(&mime::Name<'_>) -> DispositionType + 'static,
     {
-        self.mime_override = Some(Rc::new(f));
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Sets path filtering closure.
     ///
     /// The path provided to the closure is relative to `serve_from` path.
@@ -339,10 +257,8 @@ impl Files {
     where
         F: Fn(&Path, &RequestHead) -> bool + 'static,
     {
-        self.path_filter = Some(Rc::new(f));
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Sets index file for directory requests.
     ///
     /// When a directory is requested, this value is appended to the directory's path on disk.
@@ -355,10 +271,8 @@ impl Files {
     /// If the index file is not found, files listing is shown as a fallback if
     /// [`Files::show_files_listing()`] is set.
     pub fn index_file<T: Into<String>>(mut self, index: T) -> Self {
-        self.index = Some(index.into());
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Sets the size threshold that determines file read mode (sync/async).
     ///
     /// When a file is smaller than the threshold (bytes), the reader will use synchronous
@@ -372,34 +286,26 @@ impl Files {
     ///
     /// Default is 0, meaning all files are read asynchronously.
     pub fn read_mode_threshold(mut self, size: u64) -> Self {
-        self.read_mode_threshold = size;
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Specifies whether to use ETag or not.
     ///
     /// Default is true.
     pub fn use_etag(mut self, value: bool) -> Self {
-        self.file_flags.set(named::Flags::ETAG, value);
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Specifies whether to use Last-Modified or not.
     ///
     /// Default is true.
     pub fn use_last_modified(mut self, value: bool) -> Self {
-        self.file_flags.set(named::Flags::LAST_MD, value);
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Specifies whether text responses should signal a UTF-8 encoding.
     ///
     /// Default is false (but will default to true in a future version).
     pub fn prefer_utf8(mut self, value: bool) -> Self {
-        self.file_flags.set(named::Flags::PREFER_UTF8, value);
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Adds a routing guard.
     ///
     /// Use this to allow multiple chained file services that respond to strictly different
@@ -420,35 +326,28 @@ impl Files {
     /// );
     /// ```
     pub fn guard<G: Guard + 'static>(mut self, guard: G) -> Self {
-        self.guards.push(Rc::new(guard));
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Specifies guard to check before fetching directory listings or files.
     ///
     /// Note that this guard has no effect on routing; it's main use is to guard on the request's
     /// method just before serving the file, only allowing `GET` and `HEAD` requests by default.
     /// See [`Files::guard`] for routing guards.
     pub fn method_guard<G: Guard + 'static>(mut self, guard: G) -> Self {
-        self.use_guards = Some(Rc::new(guard));
-        self
+        panic!("STUB: not implemented");
     }
-
     /// See [`Files::method_guard`].
     #[doc(hidden)]
     #[deprecated(since = "0.6.0", note = "Renamed to `method_guard`.")]
     pub fn use_guards<G: Guard + 'static>(self, guard: G) -> Self {
-        self.method_guard(guard)
+        panic!("STUB: not implemented");
     }
-
     /// Disable `Content-Disposition` header.
     ///
     /// By default Content-Disposition` header is enabled.
     pub fn disable_content_disposition(mut self) -> Self {
-        self.file_flags.remove(named::Flags::CONTENT_DISPOSITION);
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Sets default handler which is used when no matched file could be found.
     ///
     /// # Examples
@@ -472,61 +371,32 @@ impl Files {
     pub fn default_handler<F, U>(mut self, f: F) -> Self
     where
         F: IntoServiceFactory<U, ServiceRequest>,
-        U: ServiceFactory<ServiceRequest, Config = (), Response = ServiceResponse, Error = Error>
-            + 'static,
+        U: ServiceFactory<
+                ServiceRequest,
+                Config = (),
+                Response = ServiceResponse,
+                Error = Error,
+            > + 'static,
     {
-        // create and configure default resource
-        self.default = Rc::new(RefCell::new(Some(Rc::new(boxed::factory(
-            f.into_factory().map_init_err(|_| ()),
-        )))));
-
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Enables serving hidden files and directories, allowing a leading dots in url fragments.
     pub fn use_hidden_files(mut self) -> Self {
-        self.hidden_files = true;
-        self
+        panic!("STUB: not implemented");
     }
-
     /// Attempts to search for a suitable pre-compressed version of a file on disk before falling
     /// back to the uncompressed version.
     ///
     /// Currently, `.gz`, `.br`, and `.zst` files are supported.
     pub fn try_compressed(mut self) -> Self {
-        self.try_compressed = true;
-        self
+        panic!("STUB: not implemented");
     }
 }
-
 impl HttpServiceFactory for Files {
     fn register(mut self, config: &mut AppService) {
-        let guards = if self.guards.is_empty() {
-            None
-        } else {
-            let guards = std::mem::take(&mut self.guards);
-            Some(
-                guards
-                    .into_iter()
-                    .map(|guard| -> Box<dyn Guard> { Box::new(guard) })
-                    .collect::<Vec<_>>(),
-            )
-        };
-
-        if self.default.borrow().is_none() {
-            *self.default.borrow_mut() = Some(config.default_service());
-        }
-
-        let rdef = if config.is_root() {
-            ResourceDef::root_prefix(&self.mount_path)
-        } else {
-            ResourceDef::prefix(&self.mount_path)
-        };
-
-        config.register_service(rdef, guards, self, None)
+        panic!("STUB: not implemented");
     }
 }
-
 impl ServiceFactory<ServiceRequest> for Files {
     type Response = ServiceResponse;
     type Error = Error;
@@ -534,81 +404,46 @@ impl ServiceFactory<ServiceRequest> for Files {
     type Service = FilesService;
     type InitError = ();
     type Future = LocalBoxFuture<'static, Result<Self::Service, Self::InitError>>;
-
     fn new_service(&self, _: ()) -> Self::Future {
-        let mut inner = FilesServiceInner {
-            directories: self.directories.clone(),
-            index: self.index.clone(),
-            show_index: self.show_index,
-            redirect_to_slash: self.redirect_to_slash,
-            default: None,
-            renderer: self.renderer.clone(),
-            mime_override: self.mime_override.clone(),
-            path_filter: self.path_filter.clone(),
-            file_flags: self.file_flags,
-            guards: self.use_guards.clone(),
-            hidden_files: self.hidden_files,
-            try_compressed: self.try_compressed,
-            size_threshold: self.read_mode_threshold,
-            with_permanent_redirect: self.with_permanent_redirect,
-        };
-
-        if let Some(ref default) = *self.default.borrow() {
-            let fut = default.new_service(());
-            Box::pin(async {
-                match fut.await {
-                    Ok(default) => {
-                        inner.default = Some(default);
-                        Ok(FilesService(Rc::new(inner)))
-                    }
-                    Err(_) => Err(()),
-                }
-            })
-        } else {
-            Box::pin(async move { Ok(FilesService(Rc::new(inner))) })
-        }
+        panic!("STUB: not implemented");
     }
 }
-
 #[cfg(test)]
 mod tests {
     use actix_web::{
-        http::StatusCode,
-        test::{self, TestRequest},
+        http::StatusCode, test::{self, TestRequest},
         App, HttpResponse,
     };
-
     use super::*;
-
     #[actix_web::test]
     async fn custom_files_listing_renderer() {
         let srv = test::init_service(
-            App::new().service(
-                Files::new("/", "./tests")
-                    .show_files_listing()
-                    .files_listing_renderer(|dir, req| {
-                        Ok(ServiceResponse::new(
-                            req.clone(),
-                            HttpResponse::Ok().body(dir.path.to_str().unwrap().to_owned()),
-                        ))
-                    }),
-            ),
-        )
-        .await;
-
+                App::new()
+                    .service(
+                        Files::new("/", "./tests")
+                            .show_files_listing()
+                            .files_listing_renderer(|dir, req| {
+                                Ok(
+                                    ServiceResponse::new(
+                                        req.clone(),
+                                        HttpResponse::Ok()
+                                            .body(dir.path.to_str().unwrap().to_owned()),
+                                    ),
+                                )
+                            }),
+                    ),
+            )
+            .await;
         let req = TestRequest::with_uri("/").to_request();
         let res = test::call_service(&srv, req).await;
-
         assert_eq!(res.status(), StatusCode::OK);
         let body = test::read_body(res).await;
         let body_str = std::str::from_utf8(&body).unwrap();
         let actual_path = Path::new(&body_str);
         let expected_path = Path::new("actix-files/tests");
         assert!(
-            actual_path.ends_with(expected_path),
-            "body {:?} does not end with {:?}",
-            actual_path,
-            expected_path
+            actual_path.ends_with(expected_path), "body {:?} does not end with {:?}",
+            actual_path, expected_path
         );
     }
 }
